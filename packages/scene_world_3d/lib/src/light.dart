@@ -1480,6 +1480,9 @@ DirectionalShadowState directionalShadowStateOf(DirectionalLight? light) {
 /// Bundles the image-based-lighting [EnvironmentMap] (and the scene's
 /// `environmentIntensity` multiplier) with the analytic lights and shadow
 /// resources, so material code has everything it needs in one place.
+///
+/// One [Lighting] describes one view of one frame; build a new one after
+/// changing its lights.
 /// {@category Lighting and environment}
 class Lighting {
   Lighting({

@@ -9,6 +9,7 @@
 * BREAKING: `HeightFieldShape` takes `size` and `heightScale` in place of `scale`, so its raycasts and bounds match the footprint it collides with. `DebugDraw.shape` draws its grid.
 * `Scene.environmentTransform` may carry a mirror as well as a rotation; a document's `environmentMirrorZ` (also a switch in the editor's stage inspector) sets one.
 * A sky's sun light follows `Scene.environmentTransform`, so a rotated or mirrored sky lights and shadows from where it draws the sun.
+* A baked custom sky binds its uniforms to the shader variant it draws with, so it no longer bakes blank where the environment uses cube radiance.
 * BREAKING: Code scenes written for 0.24 render as their horizontal mirror until authored Z coordinates are negated (quaternions negate X and Y); `lookAt`-aimed nodes need no change. The [migration guide](https://github.com/bdero/flutter_scene/blob/master/doc/migrating_to_0_25.md) covers matrices, geometry, camera controller angles, and environments.
 * Every primitive geometry and `WidgetComponent` surface shows its texture unmirrored from the front. `PlaneGeometry` and `DiscGeometry` read mirrored before, and the rest now keep their reading in the right-handed world.
 * glTF animations play `STEP` and `CUBICSPLINE` samplers as authored instead of as linear, whether imported at runtime or preprocessed into a `.fscene` document, so steps hold each keyframe and cubic splines follow their tangents. Baked skinned pose bounds follow those curves too, so a cubic overshoot is no longer culled.
@@ -65,6 +66,7 @@
 * TAA's depth history is single-channel fp32, halving its memory and comparing disocclusion at full precision.
 * A `SceneView` with `maxFrameRate` on web sleeps between paced frames instead of waking every vsync, cutting main-thread CPU on high-refresh displays.
 * `DirectionalLight.shadowStrength` fades the sun's shadow toward lit, catchers and god rays included. At `0` the cascades pause but keep their static cache and shader variants.
+* Shadow receiver culling no longer allocates per cascade or spot light.
 * Normal maps on the back faces of double-sided materials no longer read their red channel inverted, and anisotropy directions there are no longer mirrored.
 * Screen-space reflections on textured metals take their tint from the base color texture instead of reflecting as white chrome.
 * Temporal anti-aliasing no longer tints pixels beside very bright highlights blue or magenta. It clips history toward the neighborhood mean in tone-mapped color, and sharpens luminance only, within the neighborhood's range.
@@ -72,6 +74,7 @@
 * An R8 or RG8 texture whose size is not a multiple of 4 bytes uploads on WebGPU under dart2wasm instead of throwing a `RangeError`.
 * SMAA's edge pass skips writing pixels with no edge.
 * Screen-space reflections traced below full resolution line up with the scene and no longer bleed across depth edges.
+* Screen-space reflections no longer show a foreground object where a ray passes behind it.
 * Half-resolution ground-truth ambient occlusion no longer stipples grazing walls and floors. Its blur follows sloped surfaces, and lit materials upsample it against their own depth.
 * Ambient occlusion shifts its sampling noise each frame under TAA, so the temporal resolve averages away more of its grain.
 * Ground-truth ambient occlusion no longer darkens grazing surfaces, since its blur runs in half float and clamps only at the end.
@@ -83,6 +86,7 @@
 * On WebGL2 without float filtering, a linearly sampled 32-bit float texture samples nearest instead of reading zero.
 * Views drawn into a region of a shared target round the region's edges instead of its size, so they no longer spill a pixel past the target or overlap a neighbor.
 * WebGL2 reuses its present framebuffer and skips redundant vertex array and uniform buffer calls per draw.
+* Lit draws pack their lighting uniforms several times faster on the CPU, copying a per-view template instead of repacking every field.
 * WebGL2 resets blend and depth state at the start of each pass, frees its per-pass vertex array, reuses the MSAA resolve framebuffer, and no longer deletes the GL objects behind an external texture.
 * `Material.renderOrder` (`.fmat` `render_order:`) sorts a material's draws ahead of `Node.renderOrder`, so a whole class of translucent overlays (road paint, shadow decals, markers) is ordered in one place.
 * `.fscene` documents carry `Node.renderOrder` and `Material.renderOrder`, and the editor sets a node's order from the inspector and the `setNodeRenderOrder` command.
